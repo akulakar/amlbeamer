@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self'">
+<title>AMLBeamer</title>
+<link rel="stylesheet" href="vendor/cm/codemirror.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="bar">
+    <div class="docname" id="docname"></div>
+    <div class="grp">
+      <button class="tb" data-cmd="new-slide" title="New slide after this one (⇧⌘N)"><span class="g">＋</span>Slide</button>
+    </div>
+    <div class="grp">
+      <button class="tb b" data-cmd="fmt-textbf" title="Bold (⌘B)"><b>B</b></button>
+      <button class="tb i" data-cmd="fmt-emph" title="Emphasis (⌘I)"><i>I</i></button>
+      <button class="tb al" data-cmd="fmt-alert" title="\alert (⇧⌘A)">Alert</button>
+      <button class="tb" id="bColor" title="Text colour: select text, then pick a colour"><span class="dot"></span></button>
+      <button class="tb" data-cmd="ins-math" title="Inline math ($ or ⌘M)"><i>x</i>²</button>
+      <button class="tb" data-cmd="ins-eq" title="Display equation (⇧⌘M)">∑ Eq</button>
+    </div>
+    <div class="grp">
+      <button class="tb" data-cmd="ins-itemize" title="Bulleted list (⌘-)">• List</button>
+      <button class="tb" data-cmd="ins-enumerate" title="Numbered list (⌘1)">1. List</button>
+      <button class="tb" data-cmd="ins-columns" title="Two columns">▥ Cols</button>
+      <button class="tb" data-cmd="ins-block" title="Block">▭ Block</button>
+      <button class="tb" data-cmd="ins-figure" title="Figure (⇧⌘G)">▣ Figure</button>
+      <button class="tb" data-cmd="ins-pause" title="\pause: what follows appears on the next click (⇧⌘P)">⏸ Pause</button>
+      <button class="tb" data-cmd="ins-tex" title="A box of TeX code (⇧⌘T)">{ } TeX</button>
+    </div>
+    <div class="grp right">
+      <button class="tb" data-cmd="title-info" title="Title, author, institute, date">Title page…</button>
+      <button class="tb typeset" id="bTypeset" data-cmd="typeset" title="Typeset the whole presentation (⌘R)"><span class="g">▶</span>PDF</button>
+      <button class="tb" data-cmd="present" title="Present full screen (⌥⌘P)">Present</button>
+      <button class="tb" data-cmd="toggle-side" title="Hide or show the side pane (⌘\)">◨</button>
+    </div>
+  </header>
+  <main id="main">
+    <nav id="sorter" tabindex="0" aria-label="Slides"></nav>
+    <section id="stage"><div id="stageInner"></div></section>
+    <div id="split" role="separator" aria-orientation="vertical" title="Drag to resize"></div>
+    <aside id="side">
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" data-tab="slide" aria-selected="true" title="This slide, typeset (⌃⌘1)">Slide</button>
+        <button class="tab" role="tab" data-tab="deck" aria-selected="false" title="The whole presentation (⌃⌘2)">PDF</button>
+        <button class="tab" role="tab" data-tab="latex" aria-selected="false" title="LaTeX (⌃⌘3)">LaTeX</button>
+        <button class="tab" role="tab" data-tab="log" aria-selected="false" title="Errors and warnings (⌃⌘4)">Log <span class="badge" id="logBadge" hidden></span></button>
+      </div>
+      <div class="pane" id="pane-slide">
+        <div class="srcbar"><span class="muted" id="slideState">—</span><span class="sp"></span><span class="pz" data-pane="slide"><button class="ghost sm" data-pz="-1" title="Zoom out (⌥⌘−, or pinch / ⌘-scroll)">−</button><button class="ghost sm pzv" data-pz="0" title="Fit to the pane (⌥⌘0)">Fit</button><button class="ghost sm" data-pz="1" title="Zoom in (⌥⌘=)">+</button></span></div>
+        <div class="slideerr" id="slideErr" hidden></div>
+        <div id="slidePdf" class="pdfscroll"></div>
+      </div>
+      <div class="pane" id="pane-deck" hidden>
+        <div class="srcbar"><span class="muted" id="deckState"></span><span class="sp"></span><span class="pz" data-pane="deck"><button class="ghost sm" data-pz="-1" title="Zoom out (⌥⌘−, or pinch / ⌘-scroll)">−</button><button class="ghost sm pzv" data-pz="0" title="Fit to the pane (⌥⌘0)">Fit</button><button class="ghost sm" data-pz="1" title="Zoom in (⌥⌘=)">+</button></span><button class="ghost sm" data-cmd2="export" id="bExport">Export…</button></div>
+        <div id="deckPages" class="pdfscroll"></div>
+      </div>
+      <div class="pane" id="pane-latex" hidden>
+        <div class="srcbar"><select id="cmScope"><option value="frame">This slide</option><option value="pre">Preamble</option><option value="all">Whole file</option></select><span class="muted" id="srcstate">Matches the slides</span><span class="sp"></span><button class="ghost sm" id="bRevert" hidden>Revert</button><button class="pri sm" id="bApply" hidden>Apply ⇧⏎</button></div>
+        <div id="cmhost"></div>
+      </div>
+      <div class="pane" id="pane-log" hidden>
+        <div class="srcbar"><span class="muted" id="logsum">Typeset to see errors and warnings.</span><span class="sp"></span><button class="ghost sm" id="bRawLog">Full log</button></div>
+        <div id="loglist"></div>
+        <pre id="rawlog" hidden></pre>
+      </div>
+    </aside>
+  </main>
+  <footer id="status"><span id="stSlide"></span><span id="stTheme"></span><span class="sp"></span><span id="stZoom"></span><span id="stTex"></span></footer>
+</div>
+<div id="pop" hidden></div>
+<div id="menu" hidden></div>
+<div id="overlay" hidden><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
+<div id="toast" hidden></div>
+<script src="mjconfig.js"></script>
+<script src="vendor/tex-svg-full.js"></script>
+<script src="vendor/pdf.min.js"></script>
+<script src="vendor/cm/codemirror.js"></script>
+<script src="vendor/cm/stex.js"></script>
+<script src="vendor/cm/matchbrackets.js"></script>
+<script src="texmodel.js"></script>
+<script src="editor.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

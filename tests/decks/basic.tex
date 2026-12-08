@@ -1,0 +1,80 @@
+\documentclass[11pt,aspectratio=169]{beamer}
+\usetheme{Madrid}
+\usepackage{amsmath,amssymb}
+\newcommand{\bF}{\mathbf{F}}
+\DeclareMathOperator{\Div}{Div}
+\title[Elastostatics]{Equilibrium of a Hyperelastic Body}
+\subtitle{A short tour}
+\author{A.~M.~Lecturer}
+\institute{Department of Mechanics}
+\date{\today}
+
+\AtBeginSection[]{
+  \begin{frame}{Outline}
+    \tableofcontents[currentsection]
+  \end{frame}
+}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\section{Kinematics}
+
+\begin{frame}{Deformation}{The basic objects}
+  Let $\Omega_0\subset\mathbb{R}^3$ be the reference configuration and
+  $\varphi\colon\Omega_0\to\mathbb{R}^3$ a deformation with gradient $\bF=\nabla\varphi$.
+  \begin{itemize}
+    \item The Jacobian is $J=\det\bF$.
+    \item<2-> We require $J>0$ --- orientation is preserved.
+    \begin{itemize}
+      \item locally invertible
+      \item \alert{no interpenetration}
+    \end{itemize}
+    \item<3-> Strain: $\mathbf{C}=\bF^{\mathsf T}\bF$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Energy}
+  The potential energy is
+  \begin{equation}\label{eq:energy}
+    \Pi[\varphi]=\int_{\Omega_0} W(\bF)\,dV-\int_{\Omega_0}\mathbf{b}\cdot\varphi\,dV.
+  \end{equation}
+  \pause
+  Stationarity gives
+  \begin{align}
+    \Div\mathbf{P}+\mathbf{b}&=\mathbf{0} && \text{in }\Omega_0,\\
+    \mathbf{P}\mathbf{N}&=\bar{\mathbf{t}} && \text{on }\partial_t\Omega_0.
+  \end{align}
+\end{frame}
+
+\section{Results}
+
+\begin{frame}{Two columns}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \begin{block}{Theorem}
+        Every smooth minimizer solves the Euler--Lagrange equations.
+      \end{block}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \begin{enumerate}[<+->]
+        \item First, compute the variation.
+        \item Then integrate by parts.
+      \end{enumerate}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{A figure}
+  \begin{center}
+    \includegraphics[width=0.6\textwidth]{plot}
+  \end{center}
+  \textbf{Note:} the curve is \emph{monotone}.\\
+  See ``Ref.~1'' for details.
+\end{frame}
+
+\end{document}

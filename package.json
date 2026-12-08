@@ -1,0 +1,17 @@
+{
+  "name": "amlbeamer",
+  "productName": "AMLBeamer",
+  "version": "0.1.0",
+  "description": "A Keynote-style editor for LaTeX Beamer presentations that typesets with your local TeX installation.",
+  "main": "main.js",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "test": "node tests/roundtrip.js",
+    "package": "electron-packager . AMLBeamer --platform=darwin --arch=arm64 --out=dist --overwrite --app-bundle-id=app.amlbeamer.editor --ignore=^/dist --ignore=^/tests --extend-info=build/extend-info.plist"
+  },
+  "devDependencies": {
+    "@electron/packager": "^18.3.6",
+    "electron": "^38.8.6"
+  }
+}

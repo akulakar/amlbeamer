@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self' blob:">
+<title>Presenting</title>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:none}
+#c{position:absolute;inset:0;margin:auto}
+#black{position:absolute;inset:0;background:#000;display:none}
+#n{position:fixed;right:14px;bottom:10px;color:#666;font:13px -apple-system,sans-serif;opacity:0;transition:opacity .3s}
+body.show #n{opacity:1}
+</style></head>
+<body><canvas id="c"></canvas><div id="black"></div><div id="n"></div>
+<script src="vendor/pdf.min.js"></script>
+<script src="present.js"></script>
+</body></html>

@@ -1,0 +1,66 @@
+% !TEX program = pdflatex
+\documentclass{beamer}
+\usepackage{tikz}
+\setbeamertemplate{navigation symbols}{}
+\title{Tricky}
+\begin{document}
+\frame{\titlepage}
+
+% a comment between frames
+\begin{frame}[fragile]{Code}
+\begin{verbatim}
+\end{frame} is not the end % not a comment
+\end{verbatim}
+\end{frame}
+\begin{frame}<1-2>[label=over]
+\frametitle<1>{Overlays} \framesubtitle{and subtitles}
+\only<1>{First} \uncover<2>{Second}
+\begin{onlyenv}<2>
+Only on two.
+\end{onlyenv}
+\begin{description}
+\item[Term] Definition text that goes on
+  over two lines.
+\item[Other] $x^2$ % trailing comment
+\end{description}
+\end{frame}
+
+\begin{frame}{Column command}
+\begin{columns}
+\column{.4\textwidth}
+Left side
+\column{.6\textwidth}
+\begin{tikzpicture}
+\draw (0,0) -- (1,1);
+\end{tikzpicture}
+\end{columns}
+\vspace{1em}
+\begin{tabular}{cc}
+a & b \\ c & d
+\end{tabular}
+\end{frame}
+
+\begin{frame}
+\begin{theorem}[Pythagoras]
+$a^2+b^2=c^2$.
+\end{theorem}
+\begin{proof}
+Obvious.\qedhere
+\end{proof}
+\[ E = mc^2 \]
+Text with {\color{red} colored part} and 50\% and \$5 and a\_b.
+Accents: \'ecole, na\"ive, \c{c}a.
+\end{frame}
+
+\appendix
+\begin{frame}{Backup}
+  \begin{itemize}[<+->]
+  \item one
+  \item two
+    \begin{enumerate}
+    \item deep $\alpha$
+    \end{enumerate}
+  \item three
+  \end{itemize}
+\end{frame}
+\end{document}
