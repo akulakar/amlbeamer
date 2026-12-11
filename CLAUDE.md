@@ -17,7 +17,9 @@ Browser tests (Playwright, Python) run the renderer in Chromium without Electron
 8765) serves `renderer/` and stands in for main.js (read/save/figures/compile via `pdflatex`); `tests/mockhost.js`
 replaces `window.host`. Start the server, then run `python3 tests/edit.py` (prints a .tex diff per scripted edit — check
 only the edited text changes) or `python3 tests/shot.py deck.tex out.png [slideIndex]`. Decks are loaded with
-`index.html?deck=<name>` from `tests/decks/`. `tests/electron_smoke.py` boots the real app via `xvfb-run` + CDP (Linux).
+`index.html?deck=<name>` from `tests/decks/`. Run the server with
+`TEXINPUTS=".:$PWD/tex:"` so the bundled style is found. The page CSP forbids string `wait_for_function`; poll with
+`evaluate` instead. To load any deck in a test: `page.evaluate("t => load(t, null, 'name.tex')", text)`. `tests/electron_smoke.py` boots the real app via `xvfb-run` + CDP (Linux).
 
 There is no linter or bundler; renderer files are plain scripts loaded in order by `renderer/index.html`.
 
@@ -43,12 +45,19 @@ There is no linter or bundler; renderer files are plain scripts loaded in order 
   (plus `tests/server.py` if it hits the "host").
 - **renderer/texmodel.js** (`TM`): pure string functions, UMD-style (works in the page and under `require` in node
   tests). `splitDoc` → preamble / chunks (frames and between-frame material, each with its `lead` whitespace) / tail;
-  `joinDoc` is its inverse. `parseFrame` → header (title/subtitle spans) + block tree (paragraph, container, item,
+  `joinDoc` is its inverse. A bare `\maketitle`/`\titlepage` between frames is split out as a frame chunk
+  (beamer makes it a title frame); `parseFrame` gives it `form: 'bare'`, and `ED.frameTex` keeps it verbatim until
+  content is added, then wraps it in `\begin{frame}…\end{frame}`. `parseFrame` → header (title/subtitle spans) + block tree (paragraph, container, item,
   display math, pause, TeX box). Also inline LaTeX → HTML.
 - **renderer/editor.js**: the contenteditable slide canvas — renders blocks, handles editing keys, writes edited blocks
   back to LaTeX (unedited → original text, edited → regenerated spans, new → canonical form indented like neighbours).
 - **renderer/app.js**: global state `S` (doc, path, current frame, dirty…), slide sorter, side panes (Slide / PDF /
   LaTeX via CodeMirror / Log), commands, undo, and `THEMES` (per-theme look measured from beamer PDFs).
+- **Keyboard**: Chromium eats some ⌘ keys before menu accelerators fire, so app.js also handles ⌘B/⌘I/⌘-/⌘1/⇧⌘A in
+  a document keydown capture; `cmd()` drops the same command repeated within 350 ms. Block and slide copy/paste go
+  through `host.clip`/`host.clipRead` (IPC `clip:read`) as well as the DOM clipboard events, each with a time-stamp
+  dedupe. Selected blocks (⇧←/→, Esc) take ⌘C/X/V in `blockKey`; the sorter (focused by a thumbnail click or Esc
+  outside any block) takes ⌘C/X/V for whole frames (`copySlide`/`pasteSlides`), ⏎ returns to the slide.
 - **renderer/present.html/js**: presenter window showing the full PDF.
 - **renderer/vendor/**: MathJax 3, pdf.js, CodeMirror 5 — vendored, don't edit.
 - **tex/**: style files the default template uses (`metropolismodified.sty`, the user's own theme). `main.js` puts this
